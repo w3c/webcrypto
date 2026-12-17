@@ -7,14 +7,31 @@ jobs:
   main:
     name: Build, Validate, Deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - uses: w3c/spec-prod@v2
         with:
-          GH_PAGES_BRANCH: gh-pages
+          TOOLCHAIN: respec
           SOURCE: spec/Overview.html
           DESTINATION: index.html
+          GH_PAGES_BRANCH: gh-pages
+
+  publish-tr:
+    name: Build and Validate Working Draft, Publish to TR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: w3c/spec-prod@v2
+        with:
           TOOLCHAIN: respec
+          SOURCE: spec/Overview.html
+          DESTINATION: spec/index.html
+          VALIDATE_PUBRULES: true
+          W3C_ECHIDNA_TOKEN: ${{ github.event_name == 'push' && secrets.ECHIDNA_TOKEN || '' }}
+          W3C_WG_DECISION_URL: https://github.com/w3c/webappsec/issues/672#issuecomment-2756905168
           W3C_BUILD_OVERRIDE: |
-            shortName: WebCryptoAPI
-            status: ED
+            specStatus: WD
